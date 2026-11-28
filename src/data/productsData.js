@@ -43,8 +43,8 @@ export const products = [
     leadTime: '7 - 12 hari kerja',
     startPrice: 'Rp 540',
     tierPrices: {
-      '500': 'Rp 1.150',
       '1000': 'Rp 920',
+      '3000': 'Rp 760',
       '5000': 'Rp 650',
       '10000+': 'Rp 540'
     },
@@ -78,8 +78,8 @@ export const products = [
     leadTime: '7 - 10 hari kerja',
     startPrice: 'Rp 320',
     tierPrices: {
-      '500': 'Rp 650',
       '1000': 'Rp 490',
+      '3000': 'Rp 420',
       '5000': 'Rp 370',
       '10000+': 'Rp 320'
     },
@@ -112,8 +112,8 @@ export const products = [
     leadTime: '7 - 10 hari kerja',
     startPrice: 'Rp 1.190',
     tierPrices: {
-      '500': 'Rp 1.950',
       '1000': 'Rp 1.750',
+      '3000': 'Rp 1.520',
       '5000': 'Rp 1.350',
       '10000+': 'Rp 1.190'
     },
@@ -181,8 +181,8 @@ export const products = [
     leadTime: '7 - 10 hari kerja',
     startPrice: 'Rp 720',
     tierPrices: {
-      '500': 'Rp 1.490',
       '1000': 'Rp 1.290',
+      '3000': 'Rp 1.050',
       '5000': 'Rp 850',
       '10000+': 'Rp 720'
     },
@@ -387,7 +387,7 @@ export const products = [
     leadTime: '7 - 12 hari kerja',
     startPrice: 'Rp 1.350',
     tierPrices: {
-      '500': 'Rp 3.450',
+      '300': 'Rp 3.450',
       '1000': 'Rp 2.650',
       '5000': 'Rp 1.650',
       '10000+': 'Rp 1.350'
@@ -421,7 +421,7 @@ export const products = [
     leadTime: '10 - 15 hari kerja',
     startPrice: 'Rp 1.750',
     tierPrices: {
-      '500': 'Rp 4.900',
+      '300': 'Rp 4.900',
       '1000': 'Rp 3.450',
       '5000': 'Rp 2.100',
       '10000+': 'Rp 1.750'

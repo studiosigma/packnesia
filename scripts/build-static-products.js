@@ -120,6 +120,37 @@ function generateProductHtml(product) {
     </span>
   `).join('');
 
+  const isNonFood = ['perfume-box', 'souvenir-box', 'custom-box', 'packaging-sticker'].includes(product.id);
+  const materialHeading = isNonFood ? 'Material & Konstruksi Presisi' : 'Material Foodgrade Berkualitas';
+  const tierEntries = Object.entries(product.tierPrices || {
+    '500': product.startPrice,
+    '1000': product.startPrice,
+    '5000': product.startPrice,
+    '10000+': product.startPrice
+  });
+  const formatTierKey = (k) => {
+    if (k === '10000+') return '10.000+ pcs';
+    const n = Number(k);
+    return (Number.isNaN(n) ? k : n.toLocaleString('id-ID')) + ' pcs';
+  };
+  const tierCardsHtml = tierEntries.map(([k, price], idx) => {
+    const isLast = idx === tierEntries.length - 1;
+    const rawNum = Number(String(price).replace(/[^0-9]/g, '')) || 0;
+    const qtyNum = Number(String(k).replace(/[^0-9]/g, '')) || 1000;
+    const estTotal = 'Rp ' + (rawNum * qtyNum).toLocaleString('id-ID');
+    return isLast
+      ? `<div class="p-3 bg-brand-orange/30 rounded-2xl border border-brand-orange text-center">
+              <span class="text-[10px] text-orange-200 block uppercase font-bold">${formatTierKey(k)}</span>
+              <span class="text-sm sm:text-base font-black text-white">${price}<span class="text-[10px] font-normal text-orange-200">/pcs</span></span>
+              <span class="text-[10px] text-orange-200 block font-bold mt-0.5">Mulai ${estTotal}</span>
+            </div>`
+      : `<div class="p-3 bg-white/10 rounded-2xl border border-white/15 text-center">
+              <span class="text-[10px] text-gray-300 block uppercase font-bold">${formatTierKey(k)}</span>
+              <span class="text-sm sm:text-base font-black text-white">${price}<span class="text-[10px] font-normal text-orange-200">/pcs</span></span>
+              <span class="text-[10px] text-gray-300 block mt-0.5">Total ${estTotal}</span>
+            </div>`;
+  }).join('\n            ');
+
   const waMessage = encodeURIComponent(
     `Halo Packnesia, saya tertarik dengan produk ${product.title}.\n- Minat: ${product.title}\n- Halaman Produk: ${canonicalUrl}\nMohon info katalog lengkap, sampel, dan penawaran harganya ya!`
   );
@@ -344,7 +375,7 @@ function generateProductHtml(product) {
         <div class="lg:col-span-5 space-y-6">
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-sm">
             <span class="text-xs font-bold uppercase tracking-wider text-brand-orange block mb-1">Pilihan Bahan</span>
-            <h2 class="text-lg font-extrabold text-[#0E1D33] mb-4">Material Foodgrade Berkualitas</h2>
+            <h2 class="text-lg font-extrabold text-[#0E1D33] mb-4">${materialHeading}</h2>
             <ul class="space-y-2.5">
               ${materialsHtml}
             </ul>
@@ -366,30 +397,11 @@ function generateProductHtml(product) {
           <span class="text-xs font-bold uppercase tracking-wider text-brand-orange block mb-1">Tier Harga Grosir Resmi</span>
           <h3 class="text-2xl font-extrabold text-white">Makin Besar Volume, Makin Hemat HPP Anda</h3>
           <p class="text-xs text-gray-300 mt-1">
-            Dapatkan diskon pabrik bertingkat dengan garansi keseragaman warna CMYK dan material foodgrade bersertifikat:
+            Dapatkan diskon pabrik bertingkat dengan garansi keseragaman warna CMYK dan kualitas material teruji:
           </p>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-            <div class="p-3 bg-white/10 rounded-2xl border border-white/15 text-center">
-              <span class="text-[10px] text-gray-300 block uppercase font-bold">500 pcs</span>
-              <span class="text-sm sm:text-base font-black text-white">${product.tierPrices?.['500'] || product.startPrice}</span>
-              <span class="text-[10px] text-orange-200 block">/ pcs</span>
-            </div>
-            <div class="p-3 bg-white/10 rounded-2xl border border-white/15 text-center">
-              <span class="text-[10px] text-gray-300 block uppercase font-bold">1.000 pcs</span>
-              <span class="text-sm sm:text-base font-black text-white">${product.tierPrices?.['1000'] || product.startPrice}</span>
-              <span class="text-[10px] text-orange-200 block">/ pcs</span>
-            </div>
-            <div class="p-3 bg-white/10 rounded-2xl border border-white/15 text-center">
-              <span class="text-[10px] text-gray-300 block uppercase font-bold">5.000 pcs</span>
-              <span class="text-sm sm:text-base font-black text-white">${product.tierPrices?.['5000'] || product.startPrice}</span>
-              <span class="text-[10px] text-orange-200 block">/ pcs</span>
-            </div>
-            <div class="p-3 bg-brand-orange/30 rounded-2xl border border-brand-orange text-center">
-              <span class="text-[10px] text-orange-200 block uppercase font-bold">10.000+ pcs</span>
-              <span class="text-sm sm:text-base font-black text-white">${product.tierPrices?.['10000+'] || product.startPrice}</span>
-              <span class="text-[10px] text-orange-200 block font-bold">Best Price ⭐</span>
-            </div>
+            ${tierCardsHtml}
           </div>
         </div>
         <a href="https://wa.me/6287892251216?text=${encodeURIComponent(`Halo Packnesia, saya ingin simulasi harga grosir untuk produk ${product.title}`)}" target="_blank" class="w-full md:w-auto text-center px-7 py-3.5 rounded-full bg-brand-orange hover:bg-brand-orange-hover text-white text-sm font-bold whitespace-nowrap transition-colors">

@@ -52,42 +52,72 @@ export default function App() {
   useEffect(() => {
     loadAllArticles();
 
-    const params = new URLSearchParams(window.location.search);
-    const modal = params.get('modal');
-    const id = params.get('id');
-    const adminParam = params.get('admin');
-    const articleSlug = params.get('article');
+    const syncStateFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const modal = params.get('modal');
+      const id = params.get('id');
+      const adminParam = params.get('admin');
+      const articleSlug = params.get('article');
 
-    if (modal === 'product') {
-      setSelectedProductId(id || 'food-box');
-    } else if (modal === 'advisor') {
-      setIsAdvisorOpen(true);
-    } else if (modal === 'consultation') {
-      setIsConsultationOpen(true);
-    } else if (modal === 'video') {
-      setIsProcessVideoOpen(true);
-    } else if (modal === 'portfolio') {
-      setSelectedPortfolioId(id || 'good-coffee');
-    } else if (
-      (modal === 'admin' || adminParam === 'true') &&
-      (import.meta.env.DEV || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ) {
-      setIsAdminBlogOpen(true);
-    }
+      setSelectedProductId(modal === 'product' ? (id || 'food-box') : null);
+      setIsAdvisorOpen(modal === 'advisor');
+      setIsConsultationOpen(modal === 'consultation');
+      setIsProcessVideoOpen(modal === 'video');
+      setSelectedPortfolioId(modal === 'portfolio' ? (id || 'good-coffee') : null);
 
-    if (articleSlug) {
-      const all = getSavedArticles();
-      const found = all.find((a) => a.slug === articleSlug || a.id === articleSlug);
-      if (found) setSelectedArticle(found);
-    }
+      if (
+        (modal === 'admin' || adminParam === 'true') &&
+        (import.meta.env.DEV || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ) {
+        setIsAdminBlogOpen(true);
+      } else {
+        setIsAdminBlogOpen(false);
+      }
+
+      if (articleSlug) {
+        const all = getSavedArticles();
+        const found = all.find((a) => a.slug === articleSlug || a.id === articleSlug);
+        setSelectedArticle(found || null);
+      } else {
+        setSelectedArticle(null);
+      }
+    };
+
+    syncStateFromUrl();
+    window.addEventListener('popstate', syncStateFromUrl);
+    return () => window.removeEventListener('popstate', syncStateFromUrl);
   }, []);
+
+  const updateUrlParams = (newParams) => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    Object.entries(newParams).forEach(([k, v]) => {
+      if (v) url.searchParams.set(k, v);
+    });
+    if (url.search !== window.location.search) {
+      window.history.pushState({}, '', url.pathname + url.search + url.hash);
+    }
+  };
+
+  const clearModalUrl = () => {
+    if (window.location.search) {
+      window.history.pushState({}, '', window.location.pathname + window.location.hash);
+    }
+  };
 
   const handleSelectProduct = (productId) => {
     setSelectedProductId(productId);
+    updateUrlParams({ modal: 'product', id: productId });
   };
 
   const handleSelectPortfolio = (portfolioId) => {
     setSelectedPortfolioId(portfolioId);
+    updateUrlParams({ modal: 'portfolio', id: portfolioId });
+  };
+
+  const handleSelectArticle = (art) => {
+    setSelectedArticle(art);
+    if (art?.slug) updateUrlParams({ article: art.slug });
   };
 
   const handleExploreProducts = () => {
@@ -151,7 +181,7 @@ export default function App() {
         {/* Public Blog Section */}
         <BlogSection
           articles={articles}
-          onSelectArticle={(art) => setSelectedArticle(art)}
+          onSelectArticle={handleSelectArticle}
         />
 
         {/* SEO FAQ Section */}
@@ -198,8 +228,14 @@ export default function App() {
         {selectedProductId && (
           <ProductModal
             productId={selectedProductId}
-            onClose={() => setSelectedProductId(null)}
-            onOpenAdvisor={() => setIsAdvisorOpen(true)}
+            onClose={() => {
+              setSelectedProductId(null);
+              clearModalUrl();
+            }}
+            onOpenAdvisor={() => {
+              clearModalUrl();
+              setIsAdvisorOpen(true);
+            }}
           />
         )}
 
@@ -210,6 +246,7 @@ export default function App() {
             onClose={() => {
               setIsAdvisorOpen(false);
               setInitialAdvisorSolution('');
+              clearModalUrl();
             }}
           />
         )}
@@ -217,21 +254,30 @@ export default function App() {
         {selectedPortfolioId && (
           <PortfolioModal
             itemId={selectedPortfolioId}
-            onClose={() => setSelectedPortfolioId(null)}
+            onClose={() => {
+              setSelectedPortfolioId(null);
+              clearModalUrl();
+            }}
           />
         )}
 
         {isConsultationOpen && (
           <ConsultationModal
             isOpen={isConsultationOpen}
-            onClose={() => setIsConsultationOpen(false)}
+            onClose={() => {
+              setIsConsultationOpen(false);
+              clearModalUrl();
+            }}
           />
         )}
 
         {isProcessVideoOpen && (
           <ProcessVideoModal
             isOpen={isProcessVideoOpen}
-            onClose={() => setIsProcessVideoOpen(false)}
+            onClose={() => {
+              setIsProcessVideoOpen(false);
+              clearModalUrl();
+            }}
             onOpenConsultation={() => setIsConsultationOpen(true)}
           />
         )}
@@ -247,7 +293,10 @@ export default function App() {
         {selectedArticle && (
           <ArticleModal
             article={selectedArticle}
-            onClose={() => setSelectedArticle(null)}
+            onClose={() => {
+              setSelectedArticle(null);
+              clearModalUrl();
+            }}
             onOpenConsultation={() => setIsConsultationOpen(true)}
           />
         )}

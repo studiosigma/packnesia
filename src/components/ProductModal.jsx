@@ -1,15 +1,39 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, ShieldCheck, Clock, MessageCircle, SlidersHorizontal } from 'lucide-react';
+import { X, Check, ShieldCheck, Clock, MessageCircle, SlidersHorizontal, ArrowUpRight } from 'lucide-react';
 import { products } from '../data/productsData';
+
+const NON_FOOD_IDS = ['perfume-box', 'souvenir-box', 'custom-box', 'packaging-sticker'];
+
+function parseRupiah(str) {
+  if (!str) return 0;
+  return Number(String(str).replace(/[^0-9]/g, '')) || 0;
+}
+
+function formatRupiah(num) {
+  return 'Rp ' + Number(num).toLocaleString('id-ID');
+}
+
+function formatTierLabel(tierKey) {
+  if (tierKey === '10000+') return '10.000+';
+  const n = Number(tierKey);
+  return Number.isNaN(n) ? tierKey : n.toLocaleString('id-ID');
+}
 
 export default function ProductModal({ productId, onClose, onOpenAdvisor }) {
   const product = products.find((p) => p.id === productId) || products[0];
+  const tierKeys = Object.keys(product.tierPrices || { '500': product.startPrice, '1000': product.startPrice, '5000': product.startPrice, '10000+': product.startPrice });
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]?.name || '');
-  const [quantity, setQuantity] = useState('1000');
+  const [quantity, setQuantity] = useState(tierKeys.includes('1000') ? '1000' : tierKeys[0]);
 
   useEffect(() => {
-    if (product && product.sizes && product.sizes[0]) {
-      setSelectedSize(product.sizes[0].name);
+    if (product) {
+      if (product.sizes && product.sizes[0]) {
+        setSelectedSize(product.sizes[0].name);
+      }
+      const keys = Object.keys(product.tierPrices || {});
+      if (keys.length > 0 && !keys.includes(quantity)) {
+        setQuantity(keys.includes('1000') ? '1000' : keys[0]);
+      }
     }
   }, [productId, product]);
 
@@ -24,10 +48,19 @@ export default function ProductModal({ productId, onClose, onOpenAdvisor }) {
 
   if (!productId) return null;
 
+  const isNonFood = NON_FOOD_IDS.includes(product.id);
   const currentTierPrice = product.tierPrices?.[quantity] || product.startPrice;
+  const unitPriceNum = parseRupiah(currentTierPrice);
+  const baseTierKey = tierKeys[0];
+  const baseUnitPriceNum = parseRupiah(product.tierPrices?.[baseTierKey] || product.startPrice);
+  const numericQty = Number(String(quantity).replace(/[^0-9]/g, '')) || 1000;
+  const estimatedTotal = unitPriceNum * numericQty;
+  const savePercent = baseUnitPriceNum > unitPriceNum
+    ? Math.round(((baseUnitPriceNum - unitPriceNum) / baseUnitPriceNum) * 100)
+    : 0;
 
   const waMessage = encodeURIComponent(
-    `Halo Packnesia, saya tertarik dengan produk ${product.title}.\n- Ukuran: ${selectedSize}\n- Estimasi Kebutuhan: ${quantity} pcs\n- Estimasi Harga Acuan: ${currentTierPrice}/pcs\nMohon info katalog lengkap, sampel, dan penawaran resminya ya!`
+    `Halo Packnesia, saya tertarik dengan produk ${product.title}.\n- Ukuran: ${selectedSize}\n- Estimasi Kebutuhan: ${formatTierLabel(quantity)} pcs\n- Harga Satuan Tier: ${currentTierPrice}/pcs\n- Estimasi Total: ${formatRupiah(estimatedTotal)}${quantity === '10000+' ? ' (10.000 pcs)' : ''}\nMohon info katalog lengkap, sampel, dan penawaran resminya ya!`
   );
   const waUrl = `https://wa.me/6287892251216?text=${waMessage}`;
 
@@ -86,7 +119,7 @@ export default function ProductModal({ productId, onClose, onOpenAdvisor }) {
               </span>
               <span className="flex items-center gap-1.5 text-gray-700 bg-white px-2.5 py-1.5 rounded-lg border border-gray-200">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Aman Pangan (Foodgrade)</span>
+                <span>{isNonFood ? 'Finishing & Material Presisi' : 'Aman Pangan (Foodgrade)'}</span>
               </span>
               <span className="text-brand-orange font-bold text-xs sm:text-sm">
                 Mulai {product.startPrice} /pcs
@@ -162,11 +195,11 @@ export default function ProductModal({ productId, onClose, onOpenAdvisor }) {
           <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 space-y-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-500">Estimasi Pesanan Anda</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-gray-500">Simulasi Jumlah &amp; Harga</div>
                 <div className="text-sm font-semibold text-gray-800">Makin banyak volume cetak, makin hemat harga satuan!</div>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                {['500', '1000', '5000', '10000+'].map((qty) => (
+                {tierKeys.map((qty) => (
                   <button
                     key={qty}
                     onClick={() => setQuantity(qty)}
@@ -175,47 +208,69 @@ export default function ProductModal({ productId, onClose, onOpenAdvisor }) {
                       : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
                       }`}
                   >
-                    {qty} pcs
+                    {formatTierLabel(qty)} pcs
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Live Tier Price Indicator */}
-            <div className="p-3 rounded-xl bg-orange-50/80 border border-orange-200 flex items-center justify-between">
+            {/* Live Tier Price & Total Budget Indicator */}
+            <div className="p-3.5 rounded-xl bg-orange-50/80 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-brand-orange block">
-                  Estimasi Harga Tier ({quantity} pcs)
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-orange">
+                    Harga Satuan ({formatTierLabel(quantity)} pcs)
+                  </span>
+                  {savePercent > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                      Hemat {savePercent}%
+                    </span>
+                  )}
+                </div>
                 <span className="text-lg font-black text-[#0E1D33]">
                   {currentTierPrice} <span className="text-xs font-normal text-gray-500">/ pcs</span>
                 </span>
               </div>
-              <span className="text-xs font-bold text-[#0E1D33]">
-                Harga Grosir
-              </span>
+              <div className="sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-orange-200/60">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block">
+                  Estimasi Total ({formatTierLabel(quantity)} pcs)
+                </span>
+                <span className="text-base sm:text-lg font-black text-[#0E1D33]">
+                  {quantity === '10000+' ? `Mulai ${formatRupiah(estimatedTotal)}` : formatRupiah(estimatedTotal)}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-6 bg-gray-50/80 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button
-            onClick={() => {
-              onClose();
-              if (onOpenAdvisor) onOpenAdvisor();
-            }}
-            className="text-xs font-semibold text-gray-600 hover:text-brand-orange flex items-center gap-1.5 cursor-pointer order-2 sm:order-1"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-brand-orange" />
-            <span>Butuh saran kemasan yang pas? Cek Rekomendasi Spesifikasi</span>
-          </button>
+        <div className="p-5 sm:p-6 bg-gray-50/80 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2 order-2 sm:order-1">
+            <a
+              href={`/produk/${product.id}/`}
+              className="text-xs font-bold text-[#0E1D33] hover:text-brand-orange flex items-center gap-1 transition-colors"
+            >
+              <span>Halaman Spesifikasi Lengkap</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+            <span className="text-gray-300 hidden sm:inline">•</span>
+            <button
+              onClick={() => {
+                onClose();
+                if (onOpenAdvisor) onOpenAdvisor();
+              }}
+              className="text-xs font-semibold text-gray-600 hover:text-brand-orange flex items-center gap-1.5 cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-brand-orange" />
+              <span>Kalkulator Spesifikasi</span>
+            </button>
+          </div>
 
           <a
             href={waUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all active:scale-95 cursor-pointer order-1 sm:order-2"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all active:scale-95 cursor-pointer order-1 sm:order-2 whitespace-nowrap"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
             <span>Dapatkan Penawaran Harga</span>
