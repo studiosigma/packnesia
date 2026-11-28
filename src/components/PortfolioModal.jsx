@@ -56,7 +56,7 @@ export default function PortfolioModal({ itemId, onClose }) {
                 {item.category}
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold">
-                <img src="/images/packnesia-icon.webp" alt="Packnesia" className="w-3.5 h-3.5 object-contain brightness-0 invert" />
+                <img src="/images/packnesia-icon.webp?v=3" alt="Packnesia" className="w-3.5 h-3.5 object-contain brightness-0 invert" />
                 <span>Hasil Produksi Packnesia</span>
               </span>
             </div>

@@ -4,9 +4,9 @@ export default function Logo({ variant = 'dark', className = '', size = 'md' }) 
   const isLight = variant === 'light';
   const isIcon = variant === 'icon';
 
-  let logoSrc = '/images/packnesia-logo-dark.webp';
-  if (isLight) logoSrc = '/images/packnesia-logo-light.webp';
-  if (isIcon) logoSrc = '/images/packnesia-icon.webp';
+  let logoSrc = '/images/packnesia-logo-dark.webp?v=3';
+  if (isLight) logoSrc = '/images/packnesia-logo-light.webp?v=3';
+  if (isIcon) logoSrc = '/images/packnesia-icon.webp?v=3';
 
   return (
     <div className={`inline-flex items-center cursor-pointer select-none group ${className}`}>

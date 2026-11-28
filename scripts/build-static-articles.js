@@ -124,8 +124,8 @@ function generateArticleHtml(art) {
     <meta name="twitter:image" content="${coverUrl}" />
 
     <!-- Favicon & Compiled Production CSS -->
-    <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
-    <link rel="apple-touch-icon" href="/images/packnesia-icon.webp" />
+    <link rel="icon" type="image/svg+xml" href="/logo-icon.svg?v=3" />
+    <link rel="apple-touch-icon" href="/images/packnesia-icon.webp?v=3" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/plus-jakarta-sans-latin.woff2" crossorigin />
     ${cssStylesheetTag}
 
@@ -192,7 +192,7 @@ function generateArticleHtml(art) {
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 py-4 px-4 sm:px-8">
       <div class="max-w-6xl mx-auto flex items-center justify-between">
         <a href="/" class="flex items-center gap-2">
-          <img src="/images/packnesia-logo-dark.webp" alt="Packnesia" width="160" height="32" class="h-8 w-auto" />
+          <img src="/images/packnesia-logo-dark.webp?v=3" alt="Packnesia" width="160" height="32" class="h-8 w-auto" />
         </a>
         <div class="flex items-center gap-4 text-sm font-semibold">
           <a href="/#products-section" class="text-gray-700 hover:text-brand-orange transition-colors hidden sm:inline">Katalog Produk</a>
@@ -459,7 +459,7 @@ function generateBlogIndexHtml(allArticles) {
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 py-4 px-4 sm:px-8">
       <div class="max-w-6xl mx-auto flex items-center justify-between">
         <a href="/" class="flex items-center gap-2">
-          <img src="/images/packnesia-logo-dark.webp" alt="Packnesia" width="160" height="32" class="h-8 w-auto" />
+          <img src="/images/packnesia-logo-dark.webp?v=3" alt="Packnesia" width="160" height="32" class="h-8 w-auto" />
         </a>
         <div class="flex items-center gap-4 text-sm font-semibold">
           <a href="/" class="text-gray-700 hover:text-brand-orange">Beranda</a>

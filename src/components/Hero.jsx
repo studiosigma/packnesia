@@ -11,7 +11,7 @@ export default function Hero({ onExploreProducts, onWatchProcess }) {
       titleLine2: 'Yang Memperkuat',
       titleHighlight: 'Citra Brand.',
       subtitle: 'Solusi cetak kemasan makanan & minuman foodgrade untuk brand F&B Indonesia, dari konsep hingga kirim.',
-      image: '/images/hero-packaging.webp',
+      image: '/images/hero-packaging.webp?v=3',
       eyebrow: 'Pabrik & Vendor Kemasan Custom'
     },
     {
@@ -20,7 +20,7 @@ export default function Hero({ onExploreProducts, onWatchProcess }) {
       titleLine2: 'Ramah Lingkungan &',
       titleHighlight: 'Foodgrade.',
       subtitle: 'Bahan kraft foodgrade bersertifikasi ramah lingkungan & aman bersentuhan langsung dengan makanan.',
-      image: '/images/hero-eco-kraft.webp',
+      image: '/images/hero-eco-kraft.webp?v=3',
       eyebrow: 'Material Kraft & Ivory Foodgrade'
     },
     {
@@ -29,7 +29,7 @@ export default function Hero({ onExploreProducts, onWatchProcess }) {
       titleLine2: 'Pabrik dengan',
       titleHighlight: 'Kirim Cepat.',
       subtitle: 'Kapasitas produksi hingga 500.000 pcs per bulan dengan kontrol kualitas ketat dan pengiriman nasional.',
-      image: '/images/hero-factory-suite.webp',
+      image: '/images/hero-factory-suite.webp?v=3',
       eyebrow: 'Harga Langsung Pabrik • Produksi 7–12 Hari'
     }
   ];

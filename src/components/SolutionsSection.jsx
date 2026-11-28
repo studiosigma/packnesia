@@ -116,7 +116,7 @@ export default function SolutionsSection({ onOpenAdvisor, onSelectSolution }) {
           <div className="lg:col-span-3 bg-white rounded-2xl p-6 sm:p-8 border border-gray-200/80 flex flex-col items-center justify-between text-center">
             <div className="w-full flex flex-col items-center">
               <div className="w-14 h-14 mb-4 rounded-xl bg-[#0E1D33]/5 flex items-center justify-center p-2.5">
-                <img src="/images/packnesia-icon.webp" alt="Packnesia" className="w-full h-full object-contain" />
+                <img src="/images/packnesia-icon.webp?v=3" alt="Packnesia" className="w-full h-full object-contain" />
               </div>
 
               <h3 className="text-xl font-extrabold text-[#0E1D33]">

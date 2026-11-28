@@ -63,7 +63,7 @@ export default function ProcessVideoModal({ isOpen, onClose, onOpenConsultation 
         {/* Clean Header Banner (No fake unclickable play button) */}
         <div className="relative h-48 sm:h-56 w-full flex-shrink-0 bg-[#0E1D33] overflow-hidden flex items-end">
           <img
-            src="/images/hero-packaging.webp"
+            src="/images/hero-packaging.webp?v=3"
             alt="Packnesia Manufacturing Process"
             loading="lazy"
             decoding="async"
@@ -74,7 +74,7 @@ export default function ProcessVideoModal({ isOpen, onClose, onOpenConsultation 
           <div className="absolute inset-0 bg-gradient-to-t from-[#0E1D33] via-[#0E1D33]/40 to-transparent" />
 
           <div className="relative z-10 p-5 sm:p-8 text-left">
-            <img src="/images/packnesia-logo-light.webp" alt="Packnesia" className="h-5 w-auto mb-3 object-contain" />
+            <img src="/images/packnesia-logo-light.webp?v=3" alt="Packnesia" className="h-5 w-auto mb-3 object-contain" />
             <h3 className="text-xl sm:text-2xl font-extrabold text-white">
               Alur Produksi Pabrik Kemasan Packnesia
             </h3>
